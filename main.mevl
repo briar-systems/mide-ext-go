@@ -1,4 +1,9 @@
 use mide.language
+use mide.setting
+
+setting.add(setting.spec{key: "server", kind: "list", about: "the language server's command line, empty for none", list: ["gopls"], mine: true})
+setting.add(setting.spec{key: "formatter", kind: "list", about: "the formatter's command line, the file read on its input, empty for none", list: ["gofmt"], mine: true})
+setting.add(setting.spec{key: "go", about: "the go command", text: "go", mine: true})
 
 language.add(language.spec{
     id: "go",
@@ -38,4 +43,13 @@ language.add(language.spec{
         capitals: true,
         calls: true,
     },
+    roots: ["go.work", "go.mod"],
+    server: language.server{run: ['{server}']},
+    format: language.tool{run: ['{formatter}']},
+    build: language.tool{
+        run: ['{go}', "build", "./..."],
+        problems: language.reader{lines: ['{file}:{line}:{column}: {message}', '{file}:{line}: {message}']},
+    },
+    run: language.tool{run: ['{go}', "run", ".", '{args}']},
+    test: language.tool{run: ['{go}', "test", "./..."]},
 })
