@@ -1,0 +1,160 @@
+// Package ring holds the last few samples of a stream.
+#######################################################
+package ring
+kkkkkkk
+
+
+import (
+kkkkkk .
+	"errors"
+	ssssssss
+	"fmt"
+	sssss
+	"strings"
+	sssssssss
+	"sync"
+	ssssss
+)
+.
+
+
+/*
+##
+Limits of a ring,
+#################
+as a block comment over lines.
+##############################
+*/
+##
+const (
+kkkkk .
+	MinSize = 1 << iota
+	ttttttt . n .. cccc
+	MaxSize = 1_000_000
+	ttttttt . nnnnnnnnn
+	mask    = 0xFF_FF | 0b1010_1010 | 0o17
+	        . nnnnnnn . nnnnnnnnnnn . nnnn
+	scale   = 1.5e-3 + 0x1p4 + 2i
+	        . nnnnnn . nnnnn . nn
+)
+.
+
+
+var ErrFull = errors.New("ring: full")
+kkk ttttttt .       .fff.ssssssssssss.
+
+
+const usage = `usage: ring [options]
+kkkkk       . ssssssssssssssssssssss
+  -n "count"   how many // not a comment
+ssssssssssssssssssssssssssssssssssssssss
+`
+s
+
+
+// Number is anything a ring can sum.
+#####################################
+type Number interface {
+kkkk tttttt kkkkkkkkk .
+	~int | ~int64 | ~float64
+	.ttt . .ttttt . .ttttttt
+}
+.
+
+
+// Ring is a fixed ring of samples.
+###################################
+type Ring[T Number] struct {
+kkkk tttt.t tttttt. kkkkkk .
+	mu    sync.Mutex
+	          .ttttt
+	items []T
+	      ..t
+	head  int
+	      ttt
+	Name  string `json:"name,omitempty"`
+	tttt  tttttt sssssssssssssssssssssss
+}
+.
+
+
+func New[T Number](size int) (*Ring[T], error) {
+kkkk ttt.t tttttt..     ttt. ..tttt.t.. ttttt. .
+	if size < MinSize || size > MaxSize {
+	kk      . ttttttt ..      . ttttttt .
+		return nil, fmt.Errorf("ring: size %d out of range [%d, %d]", size, MinSize, MaxSize)
+		kkkkkk ccc.    .ffffff.sssssssssssssssssssssssssssssssssssss.     . ttttttt. ttttttt.
+	}
+	.
+	return &Ring[T]{items: make([]T, 0, size)}, nil
+	kkkkkk .tttt.t..     . ffff...t. n.     ... ccc
+}
+.
+
+
+func (r *Ring[T]) Push(v T) error {
+kkkk .  .tttt.t.. ffff.  t. ttttt .
+	r.mu.Lock()
+	 .  .ffff..
+	defer r.mu.Unlock()
+	kkkkk  .  .ffffff..
+	if len(r.items) == cap(r.items) {
+	kk fff. .     . .. fff. .     . .
+		return ErrFull
+		kkkkkk ttttttt
+	}
+	.
+	r.items = append(r.items, v)
+	 .      . ffffff. .     .  .
+	return nil
+	kkkkkk ccc
+}
+.
+
+
+func classify(c rune) (kind uint8, ok bool) {
+kkkk ffffffff.  tttt. .     ttttt.    tttt. .
+	switch c {
+	kkkkkk   .
+	case 'a', '\n', '\'', '\\', '\x7f', '\u00e9':
+	kkkk sss. ssss. ssss. ssss. ssssss. ssssssss.
+		return 1, true
+		kkkkkk n. cccc
+	case '"', '`':
+	kkkk sss. sss.
+		return 2, true
+		kkkkkk n. cccc
+	}
+	.
+	return 0, false
+	kkkkkk n. ccccc
+}
+.
+
+
+func Sum[T Number](r *Ring[T]) (total T) {
+kkkk ttt.t tttttt..  .tttt.t.. .      t. .
+	done := make(chan struct{})
+	     .. ffff.kkkk kkkkkk...
+	go func() {
+	kk kkkk.. .
+		defer close(done)
+		kkkkk fffff.    .
+		for i, v := range r.items {
+		kkk  .   .. kkkkk  .      .
+			total += v * T(i&mask)
+			      ..   . f. .    .
+		}
+		.
+	}()
+	...
+	<-done
+	..
+	fmt.Println(strings.Repeat("-", 8), r.Name, float64(total)*scale)
+	   .fffffff.       .ffffff.sss. n..  .tttt. ttttttt.     ..     .
+	return total
+	kkkkkk
+}
+.
+
+

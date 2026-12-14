@@ -1,0 +1,5 @@
+id      = "go"
+name    = "Go"
+version = "0.1.0"
+about   = "Go: coloring"
+api     = 1
