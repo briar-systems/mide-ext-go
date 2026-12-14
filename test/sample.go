@@ -45,6 +45,17 @@ func New[T Number](size int) (*Ring[T], error) {
 	return &Ring[T]{items: make([]T, 0, size)}, nil
 }
 
+// option changes the size a ring is made with.
+type option func(size *int)
+
+func sized(opts ...option) int {
+	size := MinSize
+	for _, opt := range opts {
+		opt(&size)
+	}
+	return size
+}
+
 func (r *Ring[T]) Push(v T) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()

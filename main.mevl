@@ -24,6 +24,15 @@ language.add(language.spec{
             language.region{open: "`", close: "`", lines: true},
             language.region{open: "'", close: "'", escape: "\\"},
         ],
+        leads: [
+            # the type of the rest of the arguments, before the dot of a member
+            language.lead{mark: "...", class: "type"},
+            # an exported member is Capitalized, and is no type
+            language.lead{mark: "."},
+            # a name where it is made, though a [ follows a function's and a type's is small
+            language.lead{mark: "func ", class: "function", blanks: true},
+            language.lead{mark: "type ", class: "type", blanks: true},
+        ],
         # an exported function is Capitalized, and is a function before it is a type
         follows: [language.follow{mark: "("}],
         capitals: true,

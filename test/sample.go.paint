@@ -67,7 +67,7 @@ kkkk tttttt kkkkkkkkk .
 type Ring[T Number] struct {
 kkkk tttt.t tttttt. kkkkkk .
 	mu    sync.Mutex
-	          .ttttt
+	          .
 	items []T
 	      ..t
 	head  int
@@ -79,7 +79,7 @@ kkkk tttt.t tttttt. kkkkkk .
 
 
 func New[T Number](size int) (*Ring[T], error) {
-kkkk ttt.t tttttt..     ttt. ..tttt.t.. ttttt. .
+kkkk fff.t tttttt..     ttt. ..tttt.t.. ttttt. .
 	if size < MinSize || size > MaxSize {
 	kk      . ttttttt ..      . ttttttt .
 		return nil, fmt.Errorf("ring: size %d out of range [%d, %d]", size, MinSize, MaxSize)
@@ -88,6 +88,28 @@ kkkk ttt.t tttttt..     ttt. ..tttt.t.. ttttt. .
 	.
 	return &Ring[T]{items: make([]T, 0, size)}, nil
 	kkkkkk .tttt.t..     . ffff...t. n.     ... ccc
+}
+.
+
+
+// option changes the size a ring is made with.
+###############################################
+type option func(size *int)
+kkkk tttttt kkkk.     .ttt.
+
+
+func sized(opts ...option) int {
+kkkk fffff.     ...tttttt. ttt .
+	size := MinSize
+	     .. ttttttt
+	for _, opt := range opts {
+	kkk  .     .. kkkkk      .
+		opt(&size)
+		fff..    .
+	}
+	.
+	return size
+	kkkkkk
 }
 .
 
@@ -133,7 +155,7 @@ kkkk ffffffff.  tttt. .     ttttt.    tttt. .
 
 
 func Sum[T Number](r *Ring[T]) (total T) {
-kkkk ttt.t tttttt..  .tttt.t.. .      t. .
+kkkk fff.t tttttt..  .tttt.t.. .      t. .
 	done := make(chan struct{})
 	     .. ffff.kkkk kkkkkk...
 	go func() {
@@ -151,7 +173,7 @@ kkkk ttt.t tttttt..  .tttt.t.. .      t. .
 	<-done
 	..
 	fmt.Println(strings.Repeat("-", 8), r.Name, float64(total)*scale)
-	   .fffffff.       .ffffff.sss. n..  .tttt. ttttttt.     ..     .
+	   .fffffff.       .ffffff.sss. n..  .    . ttttttt.     ..     .
 	return total
 	kkkkkk
 }
