@@ -44,7 +44,12 @@ language.add(language.spec{
         calls: true,
     },
     roots: ["go.work", "go.mod"],
-    server: language.server{run: ['{server}']},
+    server: language.server{
+        run: ['{server}'],
+        options: '{"semanticTokens": true}',
+        # only a constant is read only in go
+        colors: ["variable.readonly=constant"],
+    },
     format: language.tool{run: ['{formatter}']},
     build: language.tool{
         run: ['{go}', "build", "./..."],
