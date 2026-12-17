@@ -1,7 +1,7 @@
 name: CI
 
-# the extension loads in a released editor, its program checks against the declarations
-# that editor writes, and it colors its samples as their .paint files say
+# the extension loads in a released editor, its program compiled against that editor's
+# declarations, and it colors its samples as their .paint files say
 
 on:
   pull_request:
@@ -16,9 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # the releases the extension is checked with
-  MIDE_VERSION: 0.1.0
-  MEVL_VERSION: 0.3.1
+  # the release the extension is checked with
+  MIDE_VERSION: 0.3.0
 
 jobs:
   check:
@@ -33,25 +32,18 @@ jobs:
         with:
           path: ${{ env.ID }}
           persist-credentials: false
-      - name: mide and mevl
+      - name: mide
         run: |
-          fetch() {
-            repo=$1 name=$2 version=$3
-            base="https://github.com/briar-systems/$repo/releases/download/v$version"
-            curl -fsSL -o "$name.tar.gz" "$base/$name-$version-linux-x86_64.tar.gz"
-            curl -fsSL -o "$name.sums" "$base/SHA256SUMS"
-            grep " $name-$version-linux-x86_64.tar.gz\$" "$name.sums" | sed "s/ .*/  $name.tar.gz/" | sha256sum -c -
-            mkdir -p "$RUNNER_TEMP/$name" && tar -xzf "$name.tar.gz" -C "$RUNNER_TEMP/$name"
-            echo "$(dirname "$(find "$RUNNER_TEMP/$name" -type f -name "$name" | head -n 1)")" >> "$GITHUB_PATH"
-          }
-          fetch mide mide "$MIDE_VERSION"
-          fetch mevl mevl "$MEVL_VERSION"
+          # the release's archive, checked against the sums published with it
+          base="https://github.com/briar-systems/mide/releases/download/v$MIDE_VERSION"
+          curl -fsSL -o mide.tar.gz "$base/mide-$MIDE_VERSION-linux-x86_64.tar.gz"
+          curl -fsSL -o mide.sums "$base/SHA256SUMS"
+          grep " mide-$MIDE_VERSION-linux-x86_64.tar.gz\$" mide.sums | sed "s/ .*/  mide.tar.gz/" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/mide" && tar -xzf mide.tar.gz -C "$RUNNER_TEMP/mide"
+          echo "$(dirname "$(find "$RUNNER_TEMP/mide" -type f -name mide | head -n 1)")" >> "$GITHUB_PATH"
+      # its program is compiled against the declarations of the mide that loads it
       - name: loads
         run: mide ext check "$ID"
-      - name: checks against the editor's declarations
-        run: |
-          mide ext api "$RUNNER_TEMP/api"
-          mevl check --use "$RUNNER_TEMP/api" "$ID/main.mevl"
       - name: colors its samples
         run: |
           bad=0
